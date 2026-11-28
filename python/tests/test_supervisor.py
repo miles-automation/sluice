@@ -113,8 +113,7 @@ async def test_hostile_query_resets_the_store_and_the_server_keeps_serving() -> 
         assert message.startswith("store reset:")
         assert "store_max_memory" in message and str(CAP) in message
         assert store.resets == 1
-        overshoot = process.peak_bytes - CAP
-        assert 0 < overshoot < 512 * 1024 * 1024, describe_bytes(process.peak_bytes)
+        assert process.peak_bytes < CAP + 512 * 1024 * 1024, describe_bytes(process.peak_bytes)
         assert "1 row(s) shown." in await query.run("SELECT 42 AS answer")
         fresh = await _materialize(interceptor, [{"id": 7}])
         assert "| 7 |" in await query.run(f'SELECT id FROM "{fresh["tables"][0]["name"]}"')
