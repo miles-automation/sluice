@@ -116,7 +116,11 @@ jobs:
           export PATH="$RUNNER_TEMP/agent-venv/bin:$PATH"
           (
             cd python
-            export PYTHONPATH="$PWD/src"
+            site="$(python -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+            test "$site" = "$RUNNER_TEMP/agent-venv/lib/python3.14/site-packages"
+            test -d src/sluice
+            ln -s "$PWD/src/sluice" "$site/sluice"
+            python -I -c 'import sluice'
             python -m pytest
             ruff check .
             ruff format --check .
